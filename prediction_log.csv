@@ -1,0 +1,4 @@
+timestamp,image_name,label,confidence
+2026-02-01 19:17:07.872510,Sick leaf.jpeg,Rust,0.4023539423942566
+2026-02-01 19:17:28.329655,Sick leaf.jpeg,Rust,0.4023539423942566
+2026-02-01 19:20:05.031018,Sick leaf.jpeg,Rust,0.4023539423942566
