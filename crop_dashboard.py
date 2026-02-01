@@ -7,9 +7,7 @@ import json
 import pandas as pd
 from datetime import datetime
 
-# --------------------------------------------------
 # Page config
-# --------------------------------------------------
 st.set_page_config(
     page_title="Crop Disease Detection",
     page_icon="🌱",
@@ -19,15 +17,11 @@ st.set_page_config(
 st.title("🌱 Crop Disease Detection Dashboard")
 st.write("Upload leaf images to predict diseases and get basic treatment tips.")
 
-# --------------------------------------------------
 # Load disease tips
-# --------------------------------------------------
 with open("disease_tips.json", "r") as f:
     disease_tips = json.load(f)
 
-# --------------------------------------------------
-# Load model (LOCAL, RELIABLE)
-# --------------------------------------------------
+# Load model (CPU-safe)
 @st.cache_resource
 def load_model():
     model = models.resnet18(pretrained=True)
@@ -36,15 +30,13 @@ def load_model():
 
 model = load_model()
 
-# --------------------------------------------------
-# Image preprocessing
-# --------------------------------------------------
+# Preprocessing
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor()
 ])
 
-# Simulated crop disease labels
+# Simulated labels
 CLASS_NAMES = [
     "Healthy",
     "Leaf Blight",
@@ -53,40 +45,30 @@ CLASS_NAMES = [
     "Powdery Mildew"
 ]
 
-# --------------------------------------------------
 # Prediction function
-# --------------------------------------------------
 def predict_disease(image):
     image_tensor = transform(image).unsqueeze(0)
-
     with torch.no_grad():
         outputs = model(image_tensor)
         probs = F.softmax(outputs, dim=1)
         confidence, idx = torch.max(probs, dim=1)
-
     label = CLASS_NAMES[idx.item() % len(CLASS_NAMES)]
     return label, confidence.item()
 
-# --------------------------------------------------
 # Logging predictions
-# --------------------------------------------------
 def log_prediction(image_name, label, confidence):
     row = pd.DataFrame(
         [[datetime.now(), image_name, label, confidence]],
         columns=["timestamp", "image_name", "label", "confidence"]
     )
-
     try:
         existing = pd.read_csv("prediction_log.csv")
         row = pd.concat([existing, row], ignore_index=True)
     except FileNotFoundError:
         pass
-
     row.to_csv("prediction_log.csv", index=False)
 
-# --------------------------------------------------
-# UI: Upload & Predict
-# --------------------------------------------------
+# UI
 uploaded_files = st.file_uploader(
     "Upload leaf images",
     type=["jpg", "png", "jpeg"],
@@ -102,7 +84,7 @@ if uploaded_files:
     for uploaded_file in uploaded_files:
         try:
             image = Image.open(uploaded_file).convert("RGB")
-            st.image(image, caption=uploaded_file.name, use_column_width=True)
+            st.image(image, caption=uploaded_file.name, width=400)
 
             label, confidence = predict_disease(image)
 
