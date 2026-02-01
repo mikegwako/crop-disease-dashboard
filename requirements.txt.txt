@@ -1,6 +1,5 @@
-streamlit
-torch
-torchvision
-transformers
-pillow
-pandas
+streamlit==1.27.0
+torch==2.1.0
+torchvision==0.16.0
+pillow==10.0.0
+pandas==2.1.1
